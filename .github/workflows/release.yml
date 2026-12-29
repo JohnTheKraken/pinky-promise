@@ -1,0 +1,89 @@
+name: Release Pinky Promise
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (e.g. v0.1.0)'
+        required: true
+        default: 'v0.1.0'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies and build
+        run: |
+          npm ci
+          npm run typecheck
+          npx vite build --base=./
+
+      - name: Package PinkyPromise-Portable.zip and update.json
+        env:
+          RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+        run: |
+          mkdir -p release/_stage/Game
+          cp -r dist/* release/_stage/Game/
+
+          (cd release/_stage && zip -rq ../PinkyPromise-Portable.zip .)
+          if [ -f pinky.png ]; then
+            cp pinky.png release/pinky-promise.png
+          fi
+
+          VERSION="${RELEASE_TAG#v}"
+          SIZE=$(stat -c%s release/PinkyPromise-Portable.zip)
+          HASH=$(sha1sum release/PinkyPromise-Portable.zip | awk '{print $1}')
+          DATE=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
+
+          cat <<EOF > release/update.json
+          {
+            "format": 1,
+            "id": "pinky-promise",
+            "name": "Pinky Promise",
+            "version": "${VERSION}",
+            "date": "${DATE}",
+            "size": ${SIZE},
+            "notes": [
+              "Third-person over-the-shoulder 3D survival horror RPG built with Three.js, Vite, and TypeScript",
+              "Explore the cursed town of Oakhaven and the subterranean Promise Pal catacombs"
+            ],
+            "download": "https://github.com/JohnTheKraken/pinky-promise/releases/download/${RELEASE_TAG}/PinkyPromise-Portable.zip",
+            "hash": "${HASH}"
+          }
+          EOF
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+        run: |
+          VERSION="${RELEASE_TAG#v}"
+          ASSETS=(release/PinkyPromise-Portable.zip release/update.json)
+          if [ -f release/pinky-promise.png ]; then
+            ASSETS+=(release/pinky-promise.png)
+          fi
+
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" "${ASSETS[@]}" --clobber
+          else
+            gh release create "$RELEASE_TAG" \
+              --title "Pinky Promise ${VERSION}" \
+              --notes "- Initial Kraken Games Studio release of Pinky Promise
+          - Installable and playable directly inside Kraken Launcher" \
+              "${ASSETS[@]}"
+          fi
