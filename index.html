@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PINKY PROMISE // A Hollowbrook Survival Horror RPG</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230d090d'/%3E%3Cpath d='M6 22 C11 10, 21 10, 26 22' fill='none' stroke='%23e879a8' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='14' r='4' fill='%23c81e3a'/%3E%3C/svg%3E"
+    />
+    <meta
+      name="description"
+      content="Pinky Promise — Third-person over-the-shoulder 3D survival horror RPG. You made one promise to save your sister. Now Pinky collects."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="app">
+      <main id="viewport" aria-label="Pinky Promise 3D Horror Viewport"></main>
+      <div id="vignette-layer" aria-hidden="true"></div>
+      <div id="terror-pulse-layer" aria-hidden="true"></div>
+      <div id="grain-layer" aria-hidden="true"></div>
+      <div id="world-prompts" aria-hidden="true"></div>
+      <div id="hud-root"></div>
+      <div id="dialogue-root"></div>
+      <div id="modal-root"></div>
+      <div id="jumpscare-root" aria-hidden="true"></div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
